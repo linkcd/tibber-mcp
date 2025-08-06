@@ -1,6 +1,10 @@
 # Tibber MCP Server
 This is a [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) Server for [Tibber](https://tibber.com/), a Norwegian power supplier.
 
+<a href="https://glama.ai/mcp/servers/@linkcd/tibber-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@linkcd/tibber-mcp/badge" alt="Tibber MCP server" />
+</a>
+
 You can run the MCP server locally and access it via different hosts such as Claude Desktop or [Roo Code](https://marketplace.visualstudio.com/items?itemName=RooVeterinaryInc.roo-cline).
 
 For more details, check out my blog post:  
@@ -17,7 +21,6 @@ Once connected to the MCP server, you can ask questions like:
 - "What is the current energy price?"
 - "List the 3 cheapest hours of tomorrow."
 - "Is the energy price higher or lower tomorrow?"
-
 
 ## Demo video
 [![Tibber MCP Demo](https://img.youtube.com/vi/FiqKPa9i6V4/0.jpg)](https://www.youtube.com/watch?v=FiqKPa9i6V4)
@@ -84,7 +87,6 @@ npx @modelcontextprotocol/inspector -e TIBBER_API_TOKEN=[YOUR-TIBBER-TOKEN] pyth
 The server exposes the following tools that LLM can use:
 1. **`get_consumption_data()`**: Get the hourly consumption data for the last 30 days, such as time period, total cost, base energy cost, and consumpted kwh
 2. **`get_price_and_home_info()`**: Get price info (current, today and tomorrow) and home info (owner, address, subscription...)
-
 
 ## License
 [MIT License](LICENSE)
