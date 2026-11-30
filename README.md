@@ -29,6 +29,7 @@ Once connected to the MCP server, you can ask questions like:
 - Python 3.12
 - Tibber API token for the legacy GraphQL tools (available from the [Tibber developer portal](https://developer.tibber.com/settings/access-token))
 - Optional: a Tibber Data API OAuth2 refresh token for automatic authentication of the newer device, price, and live-measurement tools. Create an OAuth2 client and authorize the scopes you need in the [Data API client manager](https://data-api.tibber.com/clients/manage/). The Data API does not accept legacy personal access tokens.
+- Optional: Tibber app email and password for the unofficial Grid Rewards and battery tools described below.
 
 ## Installation
 1. Install `uv`:
@@ -70,7 +71,9 @@ In Claude Desktop or Roo Code in VS
             "TIBBER_API_TOKEN":"[YOUR-LEGACY-TIBBER-TOKEN]",
             "TIBBER_DATA_API_CLIENT_ID":"[YOUR-DATA-API-CLIENT-ID]",
             "TIBBER_DATA_API_CLIENT_SECRET":"[YOUR-DATA-API-CLIENT-SECRET]",
-            "TIBBER_DATA_API_REFRESH_TOKEN":"[YOUR-DATA-API-OAUTH2-REFRESH-TOKEN]"
+            "TIBBER_DATA_API_REFRESH_TOKEN":"[YOUR-DATA-API-OAUTH2-REFRESH-TOKEN]",
+            "TIBBER_APP_EMAIL":"[YOUR-TIBBER-ACCOUNT-EMAIL]",
+            "TIBBER_APP_PASSWORD":"[YOUR-TIBBER-ACCOUNT-PASSWORD]"
          }
       }
    }
@@ -81,6 +84,8 @@ In Claude Desktop or Roo Code in VS
 For manual authentication without automatic renewal, `TIBBER_DATA_API_ACCESS_TOKEN` can still be set by itself; it must be replaced when it expires. For automatic renewal, provide the refresh token and client ID (plus the client secret for confidential clients). Use one MCP process per refresh token so parallel processes do not race Tibber's refresh-token rotation.
 
 If you reauthorize the OAuth2 client or replace its refresh token, remove the cached token file (or point `TIBBER_DATA_API_TOKEN_FILE` to a new path) before restarting; the cache contains the previously rotated token and takes precedence over the environment variable.
+
+The Grid Rewards tools use Tibber's **unofficial app API**, separately from both supported APIs. Set `TIBBER_APP_EMAIL` and `TIBBER_APP_PASSWORD` using your Tibber account credentials. The app token is held in memory only. Store the host configuration securely, as it contains your account password. This API is undocumented, may change without warning, and is not supported or endorsed by Tibber. The vehicle-setting tools change real account settings; only invoke them when a user explicitly wants the change.
 
 The Data API tools need the matching OAuth2 scopes: `data-api-user-read` and `data-api-homes-read` as baseline scopes; relevant category scopes (such as `data-api-vehicles-read`, `data-api-chargers-read`, `data-api-thermostats-read`, or `data-api-energy-systems-read`) to see devices; `data-api-prices-read` for prices; and `data-api-meters-read` for live meter streams. See the [scope reference](https://data-api.tibber.com/docs/scopes/) and [authentication guide](https://data-api.tibber.com/docs/auth/).
 
@@ -105,8 +110,17 @@ The server exposes these tools:
 - **`get_data_api_energy_prices(home_id, since?, until?, cursor?)`**: Read a page of 15-minute prices and follow its returned cursor links.
 - **`list_data_api_live_event_devices(home_id)`**: Find meters that can be streamed.
 - **`get_data_api_live_measurements(home_id, device_ids, duration_seconds=30)`**: Capture live measurements for 1-300 seconds. Only one live stream per home can be active at a time.
+- **`list_app_homes()`**: List homes and IDs from the Tibber app API.
+- **`get_grid_reward_status(home_id)`**: Get a live Grid Rewards snapshot, accumulated month/all-time rewards, and flex-device IDs.
+- **`get_grid_reward_vehicle_state(vehicle_id)`**: Get a live vehicle state and settings snapshot.
+- **`get_grid_reward_battery_details(home_id, battery_id)`**: Get battery savings, recent activity and planned quarter-hourly timeline.
+- **`set_grid_reward_smart_charging(home_id, vehicle_id, enabled)`**: Change vehicle smart charging.
+- **`set_grid_reward_departure_time(home_id, vehicle_id, day, departure_time)`**: Set an English weekday's departure time as `HH:MM`, or pass `null` to clear it.
+- **`set_grid_reward_offline_battery_level(home_id, vehicle_id, level)`**: Set the assumed battery percentage for a confirmed offline vehicle.
 
 For details on endpoints, pagination, and data availability, see the [Tibber Data API documentation](https://data-api.tibber.com/docs/).
+
+The app's home and flex-device IDs must come from `list_app_homes` and `get_grid_reward_status`; Data API device IDs are not interchangeable. Daily and session rewards in the referenced Home Assistant integration are locally tracked estimates rather than app API fields and are not provided here. App API queries are adapted from [JohNan/homeassistant-tibber_grid_rewards](https://github.com/JohNan/homeassistant-tibber_grid_rewards); see [third-party notices](THIRD_PARTY_NOTICES).
 
 
 ## License

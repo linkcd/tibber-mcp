@@ -16,6 +16,8 @@ import httpx
 import tibber
 from mcp.server.fastmcp import FastMCP
 
+import grid_rewards
+
 tibber_api_token = os.environ.get('TIBBER_API_TOKEN') 
 DATA_API_BASE_URL = "https://data-api.tibber.com/v1"
 DATA_API_TOKEN_URL = "https://thewall.tibber.com/connect/token"
@@ -30,6 +32,58 @@ logger = logging.getLogger(__name__)
 
 # Initialize FastMCP server
 mcp = FastMCP("tibber-mcp")
+
+
+@mcp.tool()
+async def list_app_homes() -> str:
+    """List Tibber app homes and their IDs for Grid Rewards tools."""
+    return _json_result(await grid_rewards.list_homes())
+
+
+@mcp.tool()
+async def get_grid_reward_status(home_id: str) -> str:
+    """Get a live Grid Rewards snapshot, rewards and flex-device IDs for a home."""
+    return _json_result(await grid_rewards.grid_reward_status(home_id))
+
+
+@mcp.tool()
+async def get_grid_reward_vehicle_state(vehicle_id: str) -> str:
+    """Get a live vehicle state snapshot including charging and user settings."""
+    return _json_result(await grid_rewards.vehicle_state(vehicle_id))
+
+
+@mcp.tool()
+async def get_grid_reward_battery_details(home_id: str, battery_id: str) -> str:
+    """Get battery savings, recent activity and quarter-hourly planned timeline."""
+    return _json_result(await grid_rewards.battery_details(home_id, battery_id))
+
+
+@mcp.tool()
+async def set_grid_reward_smart_charging(
+    home_id: str, vehicle_id: str, enabled: bool
+) -> str:
+    """Change smart charging on a vehicle; this modifies the Tibber account."""
+    return _json_result(await grid_rewards.set_smart_charging(home_id, vehicle_id, enabled))
+
+
+@mcp.tool()
+async def set_grid_reward_departure_time(
+    home_id: str, vehicle_id: str, day: str, departure_time: str | None
+) -> str:
+    """Change a vehicle's weekday departure time (HH:MM); null clears it."""
+    return _json_result(
+        await grid_rewards.set_departure_time(home_id, vehicle_id, day, departure_time)
+    )
+
+
+@mcp.tool()
+async def set_grid_reward_offline_battery_level(
+    home_id: str, vehicle_id: str, level: int
+) -> str:
+    """Change the assumed battery percentage for a confirmed offline vehicle."""
+    return _json_result(
+        await grid_rewards.set_offline_battery_level(home_id, vehicle_id, level)
+    )
 
 
 def _data_api_token_path() -> Path:

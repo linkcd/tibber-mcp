@@ -9,4 +9,5 @@ dependencies = [
     "httpx>=0.28.1",
     "mcp[cli]>=1.5.0",
     "pytibber>=0.30.8",
+    "websockets>=15.0.1,<16",
 ]
